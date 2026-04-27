@@ -292,8 +292,12 @@ let masterGain, reverbNode, reverbGain, dryGain;
 let activeVoices = new Map();
 
 function initAudio() {
-  if (ctx) return;
-  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx) {
+    // Always resume on every gesture — iOS suspends between interactions
+    if (ctx.state === 'suspended') ctx.resume();
+    return;
+  }
+  ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 44100 });
 
   masterGain = ctx.createGain();
   masterGain.gain.value = 0.7;
@@ -310,6 +314,9 @@ function initAudio() {
   reverbGain.connect(reverbNode);
   reverbNode.connect(masterGain);
   masterGain.connect(ctx.destination);
+
+  // iOS requires resume() inside a user gesture
+  ctx.resume();
 }
 
 function makeImpulse(duration, decay) {
@@ -327,10 +334,10 @@ function makeImpulse(duration, decay) {
 
 // Koto-like plucked voice using additive synthesis + filter
 function playNote(freq, velocity = 0.8, duration = 2.4) {
-  if (!ctx) initAudio();
-  if (ctx.state === 'suspended') ctx.resume();
-
-  const now = ctx.currentTime;
+  if (!ctx) return; // initAudio must have been called in gesture first
+  // Always resume — iOS suspends AudioContext between user interactions
+  const scheduleSound = () => {
+    const now = ctx.currentTime;
   const voice = ctx.createGain();
   voice.gain.value = 0;
 
@@ -382,11 +389,18 @@ function playNote(freq, velocity = 0.8, duration = 2.4) {
   nGain.connect(filter);
   noise.start(now);
 
-  filter.connect(voice);
-  voice.connect(dryGain);
-  voice.connect(reverbGain);
+    filter.connect(voice);
+    voice.connect(dryGain);
+    voice.connect(reverbGain);
+  };
 
-  return { freq, startTime: now, duration, velocity };
+  if (ctx.state === 'suspended') {
+    ctx.resume().then(scheduleSound);
+  } else {
+    scheduleSound();
+  }
+
+  return { freq, duration, velocity };
 }
 
 // ============================================================
@@ -447,8 +461,13 @@ function renderKeys() {
       <div class="latin">${n.name}</div>
       <div class="hint">${KEY_BINDINGS[i].toUpperCase()}</div>
     `;
-    key.addEventListener('mousedown', () => triggerNote(i));
-    key.addEventListener('touchstart', (e) => { e.preventDefault(); triggerNote(i); }, { passive: false });
+    key.addEventListener('mousedown', (e) => { initAudio(); triggerNote(i); });
+    key.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      initAudio(); // must be synchronous inside gesture
+      triggerNote(i);
+    }, { passive: false });
     keysContainer.appendChild(key);
   });
 }
@@ -703,7 +722,7 @@ function playSequence(pattern, mode = 'ascend') {
   step();
 }
 
-document.getElementById('playBtn').addEventListener('click', () => {
+document.getElementById('playBtn').addEventListener('click', (e) => {
   initAudio();
   const btn = document.getElementById('playBtn');
   if (btn.classList.contains('playing')) { stopSequence(); return; }
@@ -716,7 +735,7 @@ document.getElementById('playBtn').addEventListener('click', () => {
   playSequence(pattern, 'ascend');
 });
 
-document.getElementById('meditateBtn').addEventListener('click', () => {
+document.getElementById('meditateBtn').addEventListener('click', (e) => {
   initAudio();
   const btn = document.getElementById('meditateBtn');
   if (btn.classList.contains('playing')) { stopSequence(); return; }
@@ -780,9 +799,36 @@ window.addEventListener('keydown', e => {
   }
 });
 
-// First-tap audio unlock
-document.body.addEventListener('click', initAudio, { once: true });
-document.body.addEventListener('touchstart', initAudio, { once: true });
+// ============================================================
+// TAP-TO-START OVERLAY — required for iOS AudioContext unlock
+// AudioContext MUST be created inside a synchronous user gesture.
+// ============================================================
+const overlay = document.createElement('div');
+overlay.style.cssText = `
+  position:fixed;inset:0;z-index:9999;
+  background:rgba(6,6,10,0.92);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  cursor:pointer;
+  font-family:'Yu Mincho','Hiragino Mincho Pro',serif;
+  letter-spacing:0.2em;
+`;
+overlay.innerHTML = `
+  <div style="font-size:48px;color:#c9a961;margin-bottom:20px;">平調子</div>
+  <div style="font-size:13px;color:rgba(232,228,216,0.7);text-transform:uppercase;letter-spacing:0.3em;">Tap to Begin</div>
+  <div style="font-size:10px;color:rgba(232,228,216,0.35);margin-top:12px;letter-spacing:0.2em;">Hirajoshi · A Scale in Motion</div>
+`;
+document.body.appendChild(overlay);
+
+function unlockAndDismiss(e) {
+  e.preventDefault();
+  initAudio(); // synchronous — creates & resumes context inside this gesture
+  overlay.style.opacity = '0';
+  overlay.style.transition = 'opacity 0.4s';
+  setTimeout(() => overlay.remove(), 400);
+}
+overlay.addEventListener('touchstart', unlockAndDismiss, { passive: false });
+overlay.addEventListener('mousedown', unlockAndDismiss);
 </script>
 </body>
 </html>
