@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Hirajoshi — A Scale in Motion</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -12,175 +12,158 @@
     font-family: 'Georgia', 'Times New Roman', serif;
     height: 100%;
     overflow: hidden;
+    touch-action: none;
   }
   #app {
     display: grid;
     grid-template-rows: auto 1fr auto auto;
-    height: 100vh;
+    height: 100dvh;
     width: 100vw;
   }
   header {
-    padding: 18px 32px 10px;
+    padding: 14px 24px 8px;
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    border-bottom: 1px solid rgba(232, 228, 216, 0.08);
+    border-bottom: 1px solid rgba(232,228,216,0.08);
+    flex-wrap: wrap;
+    gap: 4px;
   }
   header h1 {
     font-weight: 300;
-    font-size: 22px;
+    font-size: 20px;
     letter-spacing: 0.3em;
     text-transform: uppercase;
   }
   header h1 .jp {
-    font-family: 'Yu Mincho', 'Hiragino Mincho Pro', serif;
-    margin-right: 14px;
+    font-family: 'Hiragino Mincho Pro', 'Yu Mincho', serif;
+    margin-right: 12px;
     color: #c9a961;
     letter-spacing: 0.1em;
   }
   header .subtitle {
-    font-size: 11px;
-    letter-spacing: 0.25em;
+    font-size: 10px;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: rgba(232, 228, 216, 0.5);
-  }
-  #canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
+    color: rgba(232,228,216,0.45);
   }
   #stage {
     position: relative;
     overflow: hidden;
     background: radial-gradient(ellipse at center, #14141c 0%, #06060a 80%);
   }
+  #canvas { display: block; width: 100%; height: 100%; }
   #info {
     position: absolute;
-    top: 24px;
-    left: 32px;
-    font-size: 11px;
+    top: 16px;
+    left: 20px;
+    font-size: 10px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: rgba(232, 228, 216, 0.5);
+    color: rgba(232,228,216,0.45);
     pointer-events: none;
   }
   #info .now {
     color: #c9a961;
-    font-size: 28px;
-    font-family: 'Yu Mincho', 'Hiragino Mincho Pro', serif;
+    font-size: 24px;
+    font-family: 'Hiragino Mincho Pro','Yu Mincho',serif;
     letter-spacing: 0.05em;
-    margin-top: 8px;
+    margin-top: 6px;
     text-transform: none;
     transition: opacity 0.3s;
     opacity: 0;
   }
   #info .now.active { opacity: 1; }
   #info .freq {
-    font-size: 11px;
-    color: rgba(201, 169, 97, 0.7);
+    font-size: 10px;
+    color: rgba(201,169,97,0.7);
     margin-top: 2px;
     font-family: monospace;
-    letter-spacing: 0.1em;
   }
   #keys {
     display: grid;
     grid-template-columns: repeat(10, 1fr);
-    gap: 4px;
-    padding: 16px 32px;
+    gap: 3px;
+    padding: 12px 16px;
     background: #0d0d14;
   }
   .key {
     position: relative;
-    aspect-ratio: 3 / 4;
-    background: linear-gradient(180deg, #1a1a24 0%, #0e0e16 100%);
-    border: 1px solid rgba(201, 169, 97, 0.15);
+    aspect-ratio: 3/4;
+    background: linear-gradient(180deg,#1a1a24 0%,#0e0e16 100%);
+    border: 1px solid rgba(201,169,97,0.15);
     border-radius: 3px;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     align-items: center;
-    padding: 10px 6px;
-    transition: all 0.15s ease-out;
+    padding: 8px 4px;
+    transition: all 0.12s ease-out;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
-  }
-  .key:hover {
-    border-color: rgba(201, 169, 97, 0.5);
-    background: linear-gradient(180deg, #22222e 0%, #14141c 100%);
+    -webkit-user-select: none;
   }
   .key.active {
-    background: linear-gradient(180deg, #c9a961 0%, #8b7339 100%);
+    background: linear-gradient(180deg,#c9a961 0%,#8b7339 100%);
     border-color: #c9a961;
-    box-shadow: 0 0 30px rgba(201, 169, 97, 0.6), 0 0 60px rgba(201, 169, 97, 0.3);
-    transform: translateY(2px);
+    box-shadow: 0 0 24px rgba(201,169,97,0.6);
+    transform: translateY(1px);
   }
   .key .degree {
     position: absolute;
-    top: 6px;
+    top: 5px;
     left: 50%;
     transform: translateX(-50%);
-    font-size: 9px;
-    letter-spacing: 0.2em;
-    color: rgba(232, 228, 216, 0.4);
+    font-size: 8px;
+    letter-spacing: 0.12em;
+    color: rgba(232,228,216,0.35);
+    white-space: nowrap;
   }
-  .key.active .degree { color: rgba(20, 20, 28, 0.7); }
+  .key.active .degree { color: rgba(20,20,28,0.6); }
   .key .note {
-    font-family: 'Yu Mincho', 'Hiragino Mincho Pro', serif;
-    font-size: 18px;
+    font-family: 'Hiragino Mincho Pro','Yu Mincho',serif;
+    font-size: clamp(12px,2.5vw,18px);
     color: #c9a961;
   }
   .key.active .note { color: #14141c; }
   .key .latin {
-    font-size: 10px;
-    letter-spacing: 0.2em;
+    font-size: clamp(7px,1.4vw,10px);
+    letter-spacing: 0.08em;
     margin-top: 2px;
-    color: rgba(232, 228, 216, 0.6);
+    color: rgba(232,228,216,0.5);
   }
-  .key.active .latin { color: rgba(20, 20, 28, 0.7); }
-  .key .hint {
-    position: absolute;
-    bottom: 4px;
-    right: 6px;
-    font-size: 9px;
-    font-family: monospace;
-    color: rgba(232, 228, 216, 0.25);
-  }
-  .key.active .hint { color: rgba(20, 20, 28, 0.5); }
+  .key.active .latin { color: rgba(20,20,28,0.6); }
   #controls {
     display: flex;
-    gap: 18px;
+    gap: 10px;
     align-items: center;
-    padding: 14px 32px 22px;
+    padding: 10px 16px 14px;
     background: #0d0d14;
-    border-top: 1px solid rgba(232, 228, 216, 0.05);
+    border-top: 1px solid rgba(232,228,216,0.05);
     flex-wrap: wrap;
   }
   .ctrl {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 7px;
     font-size: 10px;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: rgba(232, 228, 216, 0.6);
+    color: rgba(232,228,216,0.55);
   }
   button {
     background: transparent;
     color: #e8e4d8;
-    border: 1px solid rgba(201, 169, 97, 0.4);
-    padding: 8px 16px;
+    border: 1px solid rgba(201,169,97,0.35);
+    padding: 7px 12px;
     font-family: inherit;
     font-size: 10px;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     cursor: pointer;
-    transition: all 0.2s;
     border-radius: 2px;
-  }
-  button:hover {
-    background: rgba(201, 169, 97, 0.1);
-    border-color: #c9a961;
+    -webkit-tap-highlight-color: transparent;
   }
   button.playing {
     background: #c9a961;
@@ -189,36 +172,60 @@
   }
   select, input[type="range"] {
     background: #14141c;
-    border: 1px solid rgba(201, 169, 97, 0.3);
+    border: 1px solid rgba(201,169,97,0.3);
     color: #e8e4d8;
-    padding: 6px 10px;
+    padding: 5px 7px;
     font-family: inherit;
-    font-size: 11px;
-    border-radius: 2px;
-    letter-spacing: 0.1em;
-  }
-  input[type="range"] { padding: 0; width: 100px; accent-color: #c9a961; }
-  .val {
-    font-family: monospace;
-    color: #c9a961;
-    min-width: 40px;
-  }
-  .hint-row {
-    position: absolute;
-    bottom: 16px;
-    right: 32px;
     font-size: 10px;
-    letter-spacing: 0.15em;
+    border-radius: 2px;
+  }
+  input[type="range"] { padding: 0; width: 75px; accent-color: #c9a961; }
+  .val { font-family: monospace; color: #c9a961; min-width: 28px; }
+
+  #overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(6,6,10,0.96);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #overlay .big {
+    font-size: 56px;
+    color: #c9a961;
+    font-family: 'Hiragino Mincho Pro','Yu Mincho',serif;
+  }
+  #overlay .tap {
+    font-size: 13px;
+    letter-spacing: 0.4em;
     text-transform: uppercase;
-    color: rgba(232, 228, 216, 0.3);
+    color: rgba(232,228,216,0.65);
+    margin-top: 20px;
+  }
+  #overlay .sub {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: rgba(232,228,216,0.3);
+    margin-top: 10px;
   }
 </style>
 </head>
 <body>
+
+<div id="overlay">
+  <div class="big">平調子</div>
+  <div class="tap">Tap to Begin</div>
+  <div class="sub">Hirajoshi · A Scale in Motion</div>
+</div>
+
 <div id="app">
   <header>
     <h1><span class="jp">平調子</span>Hirajoshi</h1>
-    <div class="subtitle">A Scale in Motion · Japanese Pentatonic</div>
+    <div class="subtitle">Japanese Pentatonic · 1 · 2 · ♭3 · 5 · ♭6</div>
   </header>
   <div id="stage">
     <canvas id="canvas"></canvas>
@@ -227,42 +234,39 @@
       <div class="now" id="nowNote">—</div>
       <div class="freq" id="nowFreq"></div>
     </div>
-    <div class="hint-row">Keys: A S D F G H J K L ;</div>
   </div>
   <div id="keys"></div>
   <div id="controls">
     <div class="ctrl">
-      <span>Root</span>
+      Root
       <select id="rootSelect">
         <option value="A3">A3</option>
         <option value="C4" selected>C4</option>
         <option value="D4">D4</option>
         <option value="E4">E4</option>
-        <option value="F4">F4</option>
         <option value="G4">G4</option>
       </select>
     </div>
     <div class="ctrl">
-      <span>Auto-Play</span>
       <button id="playBtn">Ascend</button>
       <button id="meditateBtn">Meditate</button>
       <button id="stopBtn">Stop</button>
     </div>
     <div class="ctrl">
-      <span>Tempo</span>
-      <input type="range" id="tempo" min="40" max="180" value="70">
+      BPM
+      <input type="range" id="tempo" min="40" max="160" value="70">
       <span class="val" id="tempoVal">70</span>
     </div>
     <div class="ctrl">
-      <span>Reverb</span>
-      <input type="range" id="reverb" min="0" max="100" value="55">
-      <span class="val" id="reverbVal">55</span>
+      Reverb
+      <input type="range" id="reverb" min="0" max="100" value="50">
+      <span class="val" id="reverbVal">50</span>
     </div>
     <div class="ctrl">
-      <span>Visual</span>
+      Visual
       <select id="visualMode">
         <option value="ripples" selected>Ripples</option>
-        <option value="bamboo">Bamboo Rain</option>
+        <option value="bamboo">Rain</option>
         <option value="mountains">Mountains</option>
         <option value="mandala">Mandala</option>
       </select>
@@ -271,564 +275,471 @@
 </div>
 
 <script>
-// ============================================================
-// HIRAJOSHI SCALE — Japanese pentatonic (1, 2, b3, 5, b6)
-// Interval pattern in semitones from root: 0, 2, 3, 7, 8, (12)
-// ============================================================
-const HIRAJOSHI_INTERVALS = [0, 2, 3, 7, 8];
-const DEGREE_LABELS = ['I', 'II', '♭III', 'V', '♭VI'];
-// Japanese solfège for the scale (In-sen / Hirajoshi context)
-const JP_NAMES = ['一', '二', '三', '五', '六'];
-const LATIN_SOLFEGE = ['Do', 'Re', 'Me', 'Sol', 'Le'];
+'use strict';
 
-// Two octaves = 10 notes
-const KEY_BINDINGS = ['a','s','d','f','g','h','j','k','l',';'];
+// ============================================================
+// SCALE — Hirajoshi pentatonic: semitones 0,2,3,7,8
+// ============================================================
+const INTERVALS  = [0,2,3,7,8];
+const DEGREES    = ['I','II','♭III','V','♭VI'];
+const JP_NAMES   = ['一','二','三','五','六'];
+const KEYBINDS   = ['a','s','d','f','g','h','j','k','l',';'];
+const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+
+function noteToMidi(str) {
+  const m = str.match(/^([A-G]#?)(\d)$/);
+  return NOTE_NAMES.indexOf(m[1]) + (parseInt(m[2]) + 1) * 12;
+}
+function midiToFreq(m)  { return 440 * Math.pow(2, (m - 69) / 12); }
+function midiToName(m)  { return NOTE_NAMES[m % 12] + (Math.floor(m / 12) - 1); }
+
+function buildScale(root) {
+  const base = noteToMidi(root);
+  const out  = [];
+  for (let oct = 0; oct < 2; oct++) {
+    for (let j = 0; j < INTERVALS.length; j++) {
+      const midi = base + INTERVALS[j] + oct * 12;
+      out.push({
+        midi, freq: midiToFreq(midi), name: midiToName(midi),
+        degree: DEGREES[j], jp: JP_NAMES[j], idx: j
+      });
+    }
+  }
+  return out;
+}
+
+let scale = buildScale('C4');
 
 // ============================================================
 // AUDIO ENGINE
+// Strict iOS Safari rules followed:
+//   1. new AudioContext() — NO options object (breaks iOS 14)
+//   2. ctx.resume() called synchronously in every user gesture
+//   3. Play a silent 1-sample buffer immediately after unlock
+//   4. Karplus-Strong PCM into BufferSource — most reliable synth
+//   5. setTargetAtTime only — never exponentialRampToValueAtTime(0)
+//   6. Convolver built async, 400ms after first gesture
 // ============================================================
-let ctx = null;
-let masterGain, reverbNode, reverbGain, dryGain;
-let activeVoices = new Map();
+let ctx        = null;
+let masterOut  = null;
+let dryBus     = null;
+let wetBus     = null;
+let convolver  = null;
+let reverbReady = false;
 
-function initAudio() {
-  if (ctx) {
-    // Always resume on every gesture — iOS suspends between interactions
-    if (ctx.state === 'suspended') ctx.resume();
-    return;
+function getAudioContext() {
+  if (!ctx) {
+    // Do NOT pass any options object — breaks iOS Safari 14 and older
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+    masterOut = ctx.createGain();
+    masterOut.gain.value = 0.8;
+    masterOut.connect(ctx.destination);
+
+    dryBus = ctx.createGain();
+    dryBus.gain.value = 1.0;
+    dryBus.connect(masterOut);
+
+    wetBus = ctx.createGain();
+    wetBus.gain.value = 0.0; // stays silent until convolver wired up
+    wetBus.connect(masterOut);
   }
-  ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 44100 });
-
-  masterGain = ctx.createGain();
-  masterGain.gain.value = 0.7;
-
-  dryGain = ctx.createGain();
-  reverbGain = ctx.createGain();
-  dryGain.gain.value = 0.45;
-  reverbGain.gain.value = 0.55;
-
-  reverbNode = ctx.createConvolver();
-  reverbNode.buffer = makeImpulse(3.5, 2.2);
-
-  dryGain.connect(masterGain);
-  reverbGain.connect(reverbNode);
-  reverbNode.connect(masterGain);
-  masterGain.connect(ctx.destination);
-
-  // iOS requires resume() inside a user gesture
-  ctx.resume();
+  return ctx;
 }
 
-function makeImpulse(duration, decay) {
-  const rate = ctx.sampleRate;
-  const length = rate * duration;
-  const impulse = ctx.createBuffer(2, length, rate);
-  for (let ch = 0; ch < 2; ch++) {
-    const data = impulse.getChannelData(ch);
-    for (let i = 0; i < length; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
+function resumeCtx() {
+  const ac = getAudioContext();
+  if (ac.state !== 'running') return ac.resume();
+  return Promise.resolve();
+}
+
+function buildReverb() {
+  if (!ctx || convolver) return;
+  try {
+    const rate = ctx.sampleRate;
+    const len  = Math.floor(rate * 2.2);
+    const buf  = ctx.createBuffer(2, len, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++)
+        d[i] = (Math.random()*2-1) * Math.pow(1-i/len, 2.0);
     }
-  }
-  return impulse;
+    convolver = ctx.createConvolver();
+    convolver.buffer = buf;
+    convolver.connect(masterOut);
+    wetBus.disconnect();
+    wetBus.connect(convolver);
+    applyReverbMix();
+    reverbReady = true;
+  } catch(e) { /* reverb unavailable */ }
 }
 
-// Koto-like plucked voice using additive synthesis + filter
-function playNote(freq, velocity = 0.8, duration = 2.4) {
-  if (!ctx) return; // initAudio must have been called in gesture first
-  // Always resume — iOS suspends AudioContext between user interactions
-  const scheduleSound = () => {
-    const now = ctx.currentTime;
-  const voice = ctx.createGain();
-  voice.gain.value = 0;
+function applyReverbMix() {
+  if (!dryBus || !wetBus) return;
+  const rv = parseInt(document.getElementById('reverb').value) / 100;
+  wetBus.gain.value = rv * 0.55;
+  dryBus.gain.value = 1 - rv * 0.35;
+}
 
-  // Pluck envelope
-  voice.gain.setValueAtTime(0, now);
-  voice.gain.linearRampToValueAtTime(velocity * 0.4, now + 0.003);
-  voice.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+// Karplus-Strong string synthesis → PCM buffer → BufferSource
+// This is the most reliably audible approach across all mobile browsers
+function pluck(freq, vel, dur) {
+  if (!ctx || ctx.state !== 'running') return;
 
-  // Lowpass filter (koto warmth)
-  const filter = ctx.createBiquadFilter();
-  filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(freq * 8, now);
-  filter.frequency.exponentialRampToValueAtTime(freq * 2, now + duration);
-  filter.Q.value = 2;
+  const rate   = ctx.sampleRate;
+  const len    = Math.floor(rate * dur);
+  const period = Math.max(2, Math.round(rate / freq));
 
-  // Harmonic partials — koto / shamisen character
-  const partials = [
-    { mult: 1,    amp: 1.0,  detune: 0 },
-    { mult: 2,    amp: 0.45, detune: 2 },
-    { mult: 3,    amp: 0.22, detune: -3 },
-    { mult: 4.01, amp: 0.12, detune: 5 },
-    { mult: 5.2,  amp: 0.06, detune: -2 },
-  ];
+  // Seed ring buffer with noise
+  const ring = new Float32Array(period);
+  for (let i = 0; i < period; i++) ring[i] = (Math.random()*2-1) * vel;
 
-  partials.forEach(p => {
-    const osc = ctx.createOscillator();
-    osc.type = 'triangle';
-    osc.frequency.value = freq * p.mult;
-    osc.detune.value = p.detune;
-
-    const pg = ctx.createGain();
-    pg.gain.value = p.amp;
-
-    osc.connect(pg);
-    pg.connect(filter);
-    osc.start(now);
-    osc.stop(now + duration + 0.1);
-  });
-
-  // Subtle noise burst at attack (plucking nail)
-  const noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.05, ctx.sampleRate);
-  const nd = noiseBuf.getChannelData(0);
-  for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i/nd.length, 4);
-  const noise = ctx.createBufferSource();
-  noise.buffer = noiseBuf;
-  const nGain = ctx.createGain();
-  nGain.gain.value = velocity * 0.08;
-  noise.connect(nGain);
-  nGain.connect(filter);
-  noise.start(now);
-
-    filter.connect(voice);
-    voice.connect(dryGain);
-    voice.connect(reverbGain);
-  };
-
-  if (ctx.state === 'suspended') {
-    ctx.resume().then(scheduleSound);
-  } else {
-    scheduleSound();
+  // KS loop — high-freq damping gives koto/pluck character
+  const out  = ctx.createBuffer(1, len, rate);
+  const data = out.getChannelData(0);
+  const damp = 0.996;
+  for (let i = 0; i < len; i++) {
+    const idx  = i % period;
+    const next = (idx + 1) % period;
+    data[i]    = ring[idx];
+    ring[idx]  = damp * 0.5 * (ring[idx] + ring[next]);
   }
 
-  return { freq, duration, velocity };
+  const src  = ctx.createBufferSource();
+  src.buffer = out;
+
+  const filt = ctx.createBiquadFilter();
+  filt.type = 'lowpass';
+  filt.frequency.value = Math.min(freq * 7, 16000);
+  filt.Q.value = 1.2;
+
+  // Only setTargetAtTime — exponentialRampToValueAtTime(0) is undefined behavior
+  const gain = ctx.createGain();
+  const now  = ctx.currentTime;
+  gain.gain.setValueAtTime(0.9, now);
+  gain.gain.setTargetAtTime(0.001, now + dur * 0.25, dur * 0.28);
+
+  src.connect(filt);
+  filt.connect(gain);
+  gain.connect(dryBus);
+  if (reverbReady) gain.connect(wetBus);
+
+  src.start(now);
+  src.stop(now + dur + 0.05);
 }
 
 // ============================================================
-// NOTE / FREQUENCY UTILS
+// UI — KEY GRID
 // ============================================================
-const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-function noteToMidi(note) {
-  const m = note.match(/^([A-G]#?)(\d)$/);
-  const n = NOTE_NAMES.indexOf(m[1]);
-  return n + (parseInt(m[2]) + 1) * 12;
-}
-function midiToFreq(midi) {
-  return 440 * Math.pow(2, (midi - 69) / 12);
-}
-function midiToName(midi) {
-  const n = NOTE_NAMES[midi % 12];
-  const oct = Math.floor(midi / 12) - 1;
-  return n + oct;
-}
+const keysEl  = document.getElementById('keys');
+const nowNote = document.getElementById('nowNote');
+const nowFreq = document.getElementById('nowFreq');
 
-function buildScale(rootNote) {
-  const rootMidi = noteToMidi(rootNote);
-  const notes = [];
-  // two octaves
-  for (let oct = 0; oct < 2; oct++) {
-    HIRAJOSHI_INTERVALS.forEach((semi, idx) => {
-      const midi = rootMidi + semi + oct * 12;
-      notes.push({
-        midi,
-        freq: midiToFreq(midi),
-        name: midiToName(midi),
-        degree: DEGREE_LABELS[idx],
-        jp: JP_NAMES[idx],
-        latin: LATIN_SOLFEGE[idx],
-        octave: oct,
-        index: oct * 5 + idx,
-      });
-    });
-  }
-  return notes;
-}
-
-let currentScale = buildScale('C4');
-
-// ============================================================
-// UI BUILDING
-// ============================================================
-const keysContainer = document.getElementById('keys');
 function renderKeys() {
-  keysContainer.innerHTML = '';
-  currentScale.forEach((n, i) => {
-    const key = document.createElement('div');
-    key.className = 'key';
-    key.dataset.index = i;
-    key.innerHTML = `
-      <div class="degree">${n.degree}</div>
-      <div class="note">${n.jp}</div>
-      <div class="latin">${n.name}</div>
-      <div class="hint">${KEY_BINDINGS[i].toUpperCase()}</div>
-    `;
-    key.addEventListener('mousedown', (e) => { initAudio(); triggerNote(i); });
-    key.addEventListener('touchstart', (e) => {
+  keysEl.innerHTML = '';
+  scale.forEach(function(n, i) {
+    const k = document.createElement('div');
+    k.className = 'key';
+    k.innerHTML =
+      '<div class="degree">' + n.degree + '</div>' +
+      '<div class="note">'   + n.jp     + '</div>' +
+      '<div class="latin">'  + n.name   + '</div>';
+
+    k.addEventListener('mousedown', function(e) {
+      e.preventDefault();
+      resumeCtx().then(function() { fireNote(i); });
+    });
+
+    k.addEventListener('touchstart', function(e) {
       e.preventDefault();
       e.stopPropagation();
-      initAudio(); // must be synchronous inside gesture
-      triggerNote(i);
+      // resumeCtx synchronously triggered from this gesture
+      resumeCtx().then(function() { fireNote(i); });
     }, { passive: false });
-    keysContainer.appendChild(key);
+
+    keysEl.appendChild(k);
   });
 }
 renderKeys();
 
-const nowNote = document.getElementById('nowNote');
-const nowFreq = document.getElementById('nowFreq');
-
-function triggerNote(i) {
-  const n = currentScale[i];
+function fireNote(i) {
+  const n = scale[i];
   if (!n) return;
-  const voice = playNote(n.freq, 0.75, 2.8);
+  pluck(n.freq, 0.72, 3.2);
   spawnVisual(n, i);
-  const keyEl = keysContainer.children[i];
-  keyEl.classList.add('active');
-  setTimeout(() => keyEl.classList.remove('active'), 180);
 
-  nowNote.textContent = `${n.jp}  ${n.name}`;
+  const k = keysEl.children[i];
+  if (k) {
+    k.classList.add('active');
+    setTimeout(function() { k.classList.remove('active'); }, 160);
+  }
+
+  nowNote.textContent = n.jp + '  ' + n.name;
   nowNote.classList.add('active');
-  nowFreq.textContent = `${n.freq.toFixed(2)} Hz · ${n.degree}`;
-  clearTimeout(nowNote._hideTimer);
-  nowNote._hideTimer = setTimeout(() => nowNote.classList.remove('active'), 2000);
+  nowFreq.textContent = n.freq.toFixed(2) + ' Hz · ' + n.degree;
+  clearTimeout(nowNote._t);
+  nowNote._t = setTimeout(function() { nowNote.classList.remove('active'); }, 2200);
 }
 
 // ============================================================
-// VISUAL ENGINE
+// CANVAS VISUALS
 // ============================================================
 const canvas = document.getElementById('canvas');
-const gctx = canvas.getContext('2d');
-let W, H;
+const gx     = canvas.getContext('2d');
+let W = 300, H = 200;
+
 function resize() {
-  const rect = canvas.getBoundingClientRect();
+  const r   = canvas.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
-  canvas.width = rect.width * dpr;
-  canvas.height = rect.height * dpr;
-  gctx.scale(dpr, dpr);
-  W = rect.width;
-  H = rect.height;
+  canvas.width  = Math.round(r.width  * dpr);
+  canvas.height = Math.round(r.height * dpr);
+  gx.scale(dpr, dpr);
+  W = r.width;
+  H = r.height;
 }
 window.addEventListener('resize', resize);
-setTimeout(resize, 50);
+setTimeout(resize, 80);
 
 let visualMode = 'ripples';
-document.getElementById('visualMode').addEventListener('change', e => {
+document.getElementById('visualMode').addEventListener('change', function(e) {
   visualMode = e.target.value;
-  particles = [];
+  particles  = [];
 });
 
 let particles = [];
 
 function spawnVisual(note, i) {
-  const hueBase = 40 + (i / 10) * 30; // gold to amber range
-  const x = (i / 9) * W * 0.8 + W * 0.1;
+  const hue = 38 + (i / 10) * 28;
+  const x   = (i / 9) * W * 0.8 + W * 0.1;
+  const now = performance.now();
 
   if (visualMode === 'ripples') {
     for (let k = 0; k < 3; k++) {
       particles.push({
         type: 'ripple',
-        x: W / 2 + (Math.random() - 0.5) * 80,
-        y: H / 2 + (Math.random() - 0.5) * 80,
-        r: 0,
-        maxR: 200 + Math.random() * 300 + note.freq / 4,
-        life: 1,
-        decay: 0.004 + Math.random() * 0.003,
-        hue: hueBase + Math.random() * 20,
-        delay: k * 150,
-        born: performance.now(),
-        freq: note.freq,
+        x: W/2 + (Math.random()-0.5)*100,
+        y: H/2 + (Math.random()-0.5)*100,
+        r: 0, maxR: 180 + Math.random()*280 + note.freq/5,
+        life: 1, decay: 0.004 + Math.random()*0.003,
+        hue: hue, delay: k*140, born: now
       });
     }
   } else if (visualMode === 'bamboo') {
-    for (let k = 0; k < 12; k++) {
+    for (let k = 0; k < 10; k++) {
       particles.push({
         type: 'drop',
-        x: x + (Math.random() - 0.5) * 60,
+        x: x + (Math.random()-0.5)*50,
         y: -10,
-        vy: 2 + Math.random() * 3 + (note.freq / 400),
-        life: 1,
-        hue: hueBase,
-        length: 20 + Math.random() * 40,
-        alpha: 0.5 + Math.random() * 0.5,
+        vy: 2 + Math.random()*3 + note.freq/450,
+        life: 1, hue: hue,
+        len: 18 + Math.random()*36,
+        alpha: 0.4 + Math.random()*0.6
       });
     }
   } else if (visualMode === 'mountains') {
     particles.push({
       type: 'mountain',
-      x: x,
-      amp: 60 + note.freq / 10,
-      phase: Math.random() * Math.PI * 2,
-      life: 1,
-      decay: 0.006,
-      hue: hueBase,
-      freq: note.freq,
-      index: i,
+      x: x, amp: 55 + note.freq/12,
+      phase: Math.random()*Math.PI*2,
+      life: 1, decay: 0.005, hue: hue
     });
   } else if (visualMode === 'mandala') {
-    const ringCount = 12 + i;
-    for (let k = 0; k < ringCount; k++) {
-      const angle = (k / ringCount) * Math.PI * 2;
+    const count = 10 + i;
+    for (let k = 0; k < count; k++) {
       particles.push({
         type: 'petal',
-        cx: W / 2,
-        cy: H / 2,
-        angle: angle,
-        r: 0,
-        targetR: 100 + i * 25,
-        life: 1,
-        decay: 0.006,
-        hue: hueBase,
-        index: i,
-        rotSpeed: 0.005 + i * 0.0005,
+        cx: W/2, cy: H/2,
+        angle: (k/count)*Math.PI*2,
+        r: 0, target: 80 + i*22,
+        life: 1, decay: 0.005, hue: hue,
+        rot: 0.004 + i*0.0004
       });
     }
   }
 }
 
-function drawBackground() {
-  // subtle sumi-e / ink wash background
-  gctx.fillStyle = 'rgba(6, 6, 10, 0.18)';
-  gctx.fillRect(0, 0, W, H);
+function draw(now) {
+  gx.fillStyle = 'rgba(6,6,10,0.18)';
+  gx.fillRect(0, 0, W, H);
 
-  // horizon line hint
-  if (visualMode === 'mountains' || visualMode === 'bamboo') {
-    const grad = gctx.createLinearGradient(0, H * 0.7, 0, H);
-    grad.addColorStop(0, 'rgba(201, 169, 97, 0)');
-    grad.addColorStop(1, 'rgba(201, 169, 97, 0.04)');
-    gctx.fillStyle = grad;
-    gctx.fillRect(0, H * 0.7, W, H * 0.3);
-  }
-}
+  var alive = [];
+  for (var pi = 0; pi < particles.length; pi++) {
+    var p = particles[pi];
+    if (p.life <= 0) continue;
+    alive.push(p);
 
-function renderFrame(now) {
-  drawBackground();
-
-  particles = particles.filter(p => p.life > 0);
-
-  particles.forEach(p => {
     if (p.type === 'ripple') {
-      if (now - p.born < p.delay) return;
-      p.r += (p.maxR - p.r) * 0.02;
+      if (now - p.born < p.delay) continue;
+      p.r    += (p.maxR - p.r) * 0.022;
       p.life -= p.decay;
-      gctx.beginPath();
-      gctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      gctx.strokeStyle = `hsla(${p.hue}, 55%, 60%, ${p.life * 0.7})`;
-      gctx.lineWidth = 1.2;
-      gctx.stroke();
-      // inner glow
-      gctx.beginPath();
-      gctx.arc(p.x, p.y, p.r * 0.98, 0, Math.PI * 2);
-      gctx.strokeStyle = `hsla(${p.hue}, 70%, 70%, ${p.life * 0.3})`;
-      gctx.lineWidth = 0.5;
-      gctx.stroke();
+      gx.beginPath();
+      gx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      gx.strokeStyle = 'hsla('+p.hue+',55%,62%,'+(p.life*0.65)+')';
+      gx.lineWidth = 1.2;
+      gx.stroke();
     } else if (p.type === 'drop') {
-      p.y += p.vy;
-      p.vy *= 1.01;
-      if (p.y > H + 30) { p.life = 0; return; }
-      // streak
-      const grad = gctx.createLinearGradient(p.x, p.y - p.length, p.x, p.y);
-      grad.addColorStop(0, `hsla(${p.hue}, 50%, 70%, 0)`);
-      grad.addColorStop(1, `hsla(${p.hue}, 70%, 75%, ${p.alpha * p.life})`);
-      gctx.strokeStyle = grad;
-      gctx.lineWidth = 1.5;
-      gctx.beginPath();
-      gctx.moveTo(p.x, p.y - p.length);
-      gctx.lineTo(p.x, p.y);
-      gctx.stroke();
-      // splash on landing
-      if (p.y > H * 0.85 && !p.splashed) {
+      p.y  += p.vy;
+      p.vy *= 1.012;
+      if (p.y > H + 30) { p.life = 0; continue; }
+      var g = gx.createLinearGradient(p.x, p.y-p.len, p.x, p.y);
+      g.addColorStop(0, 'hsla('+p.hue+',50%,70%,0)');
+      g.addColorStop(1, 'hsla('+p.hue+',70%,75%,'+(p.alpha*p.life)+')');
+      gx.strokeStyle = g; gx.lineWidth = 1.5;
+      gx.beginPath(); gx.moveTo(p.x, p.y-p.len); gx.lineTo(p.x, p.y); gx.stroke();
+      if (p.y > H*0.86 && !p.splashed) {
         p.splashed = true;
-        for (let s = 0; s < 3; s++) {
-          particles.push({
-            type: 'ripple', x: p.x, y: H * 0.88,
-            r: 0, maxR: 30 + Math.random() * 20,
-            life: 0.6, decay: 0.02, hue: p.hue, born: now, delay: 0,
-          });
-        }
+        alive.push({ type:'ripple', x:p.x, y:H*0.88, r:0, maxR:28,
+          life:0.5, decay:0.022, hue:p.hue, delay:0, born:now });
       }
     } else if (p.type === 'mountain') {
       p.life -= p.decay;
-      const alpha = p.life * 0.5;
-      gctx.strokeStyle = `hsla(${p.hue}, 50%, 60%, ${alpha})`;
-      gctx.lineWidth = 1.5;
-      gctx.beginPath();
-      const baseY = H * 0.75;
-      for (let x = 0; x <= W; x += 3) {
-        const t = (x - p.x) / 200;
-        const wave = Math.sin(t * 2 + p.phase + now * 0.001) *
-                     Math.exp(-Math.abs(t) * 0.3) * p.amp * p.life;
-        const y = baseY - Math.max(0, wave);
-        if (x === 0) gctx.moveTo(x, y);
-        else gctx.lineTo(x, y);
+      gx.strokeStyle = 'hsla('+p.hue+',50%,62%,'+(p.life*0.45)+')';
+      gx.lineWidth = 1.5;
+      gx.beginPath();
+      var baseY = H*0.72;
+      for (var x = 0; x <= W; x += 3) {
+        var t    = (x - p.x) / 180;
+        var wave = Math.sin(t*2 + p.phase + now*0.001) *
+                   Math.exp(-Math.abs(t)*0.28) * p.amp * p.life;
+        var y    = baseY - Math.max(0, wave);
+        if (x === 0) gx.moveTo(x, y); else gx.lineTo(x, y);
       }
-      gctx.stroke();
+      gx.stroke();
     } else if (p.type === 'petal') {
-      p.r += (p.targetR - p.r) * 0.04;
-      p.angle += p.rotSpeed;
-      p.life -= p.decay;
-      const px = p.cx + Math.cos(p.angle) * p.r;
-      const py = p.cy + Math.sin(p.angle) * p.r;
-      const size = 8 + (1 - p.life) * 12;
-      gctx.fillStyle = `hsla(${p.hue}, 60%, 65%, ${p.life * 0.6})`;
-      gctx.beginPath();
-      gctx.ellipse(px, py, size, size * 0.4, p.angle, 0, Math.PI * 2);
-      gctx.fill();
-      // trailing line to center
-      gctx.strokeStyle = `hsla(${p.hue}, 50%, 55%, ${p.life * 0.15})`;
-      gctx.lineWidth = 0.5;
-      gctx.beginPath();
-      gctx.moveTo(p.cx, p.cy);
-      gctx.lineTo(px, py);
-      gctx.stroke();
+      p.r     += (p.target - p.r) * 0.04;
+      p.angle += p.rot;
+      p.life  -= p.decay;
+      var px = p.cx + Math.cos(p.angle)*p.r;
+      var py = p.cy + Math.sin(p.angle)*p.r;
+      var sz = 7 + (1-p.life)*10;
+      gx.fillStyle = 'hsla('+p.hue+',60%,65%,'+(p.life*0.55)+')';
+      gx.beginPath();
+      gx.ellipse(px, py, sz, sz*0.38, p.angle, 0, Math.PI*2);
+      gx.fill();
     }
-  });
-
-  requestAnimationFrame(renderFrame);
+  }
+  particles = alive;
+  requestAnimationFrame(draw);
 }
-requestAnimationFrame(renderFrame);
+requestAnimationFrame(draw);
 
 // ============================================================
-// AUTO-PLAY SEQUENCES
+// AUTO-PLAY
 // ============================================================
-let sequenceTimer = null;
-function stopSequence() {
-  clearTimeout(sequenceTimer);
-  sequenceTimer = null;
+var seqTimer = null;
+
+function stopSeq() {
+  clearTimeout(seqTimer);
+  seqTimer = null;
   document.getElementById('playBtn').classList.remove('playing');
   document.getElementById('meditateBtn').classList.remove('playing');
 }
 
-function playSequence(pattern, mode = 'ascend') {
-  stopSequence();
-  const tempo = parseInt(document.getElementById('tempo').value);
-  const beatMs = 60000 / tempo;
-
-  let i = 0;
+function runSeq(pattern, loop) {
+  stopSeq();
+  var bpm = parseInt(document.getElementById('tempo').value);
+  var ms  = 60000 / bpm;
+  var i   = 0;
   function step() {
     if (i >= pattern.length) {
-      if (mode === 'meditate') {
-        // loop with gentle variation
-        i = 0;
-        setTimeout(step, beatMs * 2);
-        return;
-      }
-      stopSequence();
+      if (loop) { i = 0; seqTimer = setTimeout(step, ms*2); }
+      else stopSeq();
       return;
     }
-    const { note, duration } = pattern[i];
-    if (note !== null) triggerNote(note);
-    i++;
-    sequenceTimer = setTimeout(step, beatMs * duration);
+    var item = pattern[i++];
+    if (item.note !== null) fireNote(item.note);
+    seqTimer = setTimeout(step, ms * item.dur);
   }
   step();
 }
 
-document.getElementById('playBtn').addEventListener('click', (e) => {
-  initAudio();
-  const btn = document.getElementById('playBtn');
-  if (btn.classList.contains('playing')) { stopSequence(); return; }
-  btn.classList.add('playing');
-  // Ascend then descend
-  const pattern = [];
-  for (let i = 0; i < 10; i++) pattern.push({ note: i, duration: 0.5 });
-  for (let i = 9; i >= 0; i--) pattern.push({ note: i, duration: 0.5 });
-  pattern.push({ note: 0, duration: 1 });
-  playSequence(pattern, 'ascend');
+document.getElementById('playBtn').addEventListener('click', function() {
+  var self = this;
+  resumeCtx().then(function() {
+    if (self.classList.contains('playing')) { stopSeq(); return; }
+    self.classList.add('playing');
+    var pat = [];
+    for (var i=0;i<10;i++) pat.push({note:i,dur:0.5});
+    for (var i=9;i>=0;i--) pat.push({note:i,dur:0.5});
+    pat.push({note:0,dur:1});
+    runSeq(pat, false);
+  });
 });
 
-document.getElementById('meditateBtn').addEventListener('click', (e) => {
-  initAudio();
-  const btn = document.getElementById('meditateBtn');
-  if (btn.classList.contains('playing')) { stopSequence(); return; }
-  btn.classList.add('playing');
-  // A slow contemplative phrase — traditional hirajoshi movement
-  const pattern = [
-    { note: 0, duration: 2 },
-    { note: 2, duration: 1 },
-    { note: 1, duration: 1 },
-    { note: 0, duration: 2 },
-    { note: 3, duration: 1.5 },
-    { note: 4, duration: 0.5 },
-    { note: 3, duration: 2 },
-    { note: 2, duration: 1 },
-    { note: 1, duration: 1 },
-    { note: 0, duration: 3 },
-    { note: null, duration: 2 },
-    { note: 5, duration: 1 },
-    { note: 7, duration: 1 },
-    { note: 6, duration: 2 },
-    { note: 5, duration: 1 },
-    { note: 4, duration: 1 },
-    { note: 3, duration: 2 },
-    { note: 2, duration: 1 },
-    { note: 0, duration: 4 },
-    { note: null, duration: 3 },
-  ];
-  playSequence(pattern, 'meditate');
+document.getElementById('meditateBtn').addEventListener('click', function() {
+  var self = this;
+  resumeCtx().then(function() {
+    if (self.classList.contains('playing')) { stopSeq(); return; }
+    self.classList.add('playing');
+    runSeq([
+      {note:0,dur:2},{note:2,dur:1},{note:1,dur:1},{note:0,dur:2},
+      {note:3,dur:1.5},{note:4,dur:0.5},{note:3,dur:2},
+      {note:2,dur:1},{note:1,dur:1},{note:0,dur:3},
+      {note:null,dur:2},
+      {note:5,dur:1},{note:7,dur:1},{note:6,dur:2},
+      {note:5,dur:1},{note:4,dur:1},{note:3,dur:2},
+      {note:2,dur:1},{note:0,dur:4},{note:null,dur:3}
+    ], true);
+  });
 });
 
-document.getElementById('stopBtn').addEventListener('click', stopSequence);
+document.getElementById('stopBtn').addEventListener('click', stopSeq);
 
-// ============================================================
-// CONTROLS
-// ============================================================
-document.getElementById('rootSelect').addEventListener('change', e => {
-  currentScale = buildScale(e.target.value);
+document.getElementById('rootSelect').addEventListener('change', function(e) {
+  scale = buildScale(e.target.value);
   renderKeys();
 });
 
-document.getElementById('tempo').addEventListener('input', e => {
+document.getElementById('tempo').addEventListener('input', function(e) {
   document.getElementById('tempoVal').textContent = e.target.value;
 });
 
-document.getElementById('reverb').addEventListener('input', e => {
+document.getElementById('reverb').addEventListener('input', function(e) {
   document.getElementById('reverbVal').textContent = e.target.value;
-  if (reverbGain && dryGain) {
-    const v = e.target.value / 100;
-    reverbGain.gain.value = v;
-    dryGain.gain.value = 1 - v * 0.7;
-  }
+  if (reverbReady) applyReverbMix();
 });
 
-// Keyboard
-window.addEventListener('keydown', e => {
+window.addEventListener('keydown', function(e) {
   if (e.repeat) return;
-  const i = KEY_BINDINGS.indexOf(e.key.toLowerCase());
-  if (i >= 0) {
-    initAudio();
-    triggerNote(i);
-  }
+  var i = KEYBINDS.indexOf(e.key.toLowerCase());
+  if (i >= 0) resumeCtx().then(function() { fireNote(i); });
 });
 
 // ============================================================
-// TAP-TO-START OVERLAY — required for iOS AudioContext unlock
-// AudioContext MUST be created inside a synchronous user gesture.
+// OVERLAY — guaranteed iOS AudioContext unlock
+// Must: create ctx synchronously, resume() synchronously,
+//        play a silent buffer to satisfy iOS audio policy
 // ============================================================
-const overlay = document.createElement('div');
-overlay.style.cssText = `
-  position:fixed;inset:0;z-index:9999;
-  background:rgba(6,6,10,0.92);
-  display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-  cursor:pointer;
-  font-family:'Yu Mincho','Hiragino Mincho Pro',serif;
-  letter-spacing:0.2em;
-`;
-overlay.innerHTML = `
-  <div style="font-size:48px;color:#c9a961;margin-bottom:20px;">平調子</div>
-  <div style="font-size:13px;color:rgba(232,228,216,0.7);text-transform:uppercase;letter-spacing:0.3em;">Tap to Begin</div>
-  <div style="font-size:10px;color:rgba(232,228,216,0.35);margin-top:12px;letter-spacing:0.2em;">Hirajoshi · A Scale in Motion</div>
-`;
-document.body.appendChild(overlay);
+var overlay = document.getElementById('overlay');
 
-function unlockAndDismiss(e) {
+function unlockAndStart(e) {
   e.preventDefault();
-  initAudio(); // synchronous — creates & resumes context inside this gesture
-  overlay.style.opacity = '0';
-  overlay.style.transition = 'opacity 0.4s';
-  setTimeout(() => overlay.remove(), 400);
+  e.stopPropagation();
+
+  // 1. Create AudioContext synchronously inside this gesture
+  getAudioContext();
+
+  // 2. Resume synchronously
+  resumeCtx().then(function() {
+    // 3. Play a 1-sample silent buffer — mandatory for iOS to allow audio
+    var silentBuf = ctx.createBuffer(1, 1, ctx.sampleRate);
+    var silentSrc = ctx.createBufferSource();
+    silentSrc.buffer = silentBuf;
+    silentSrc.connect(ctx.destination);
+    silentSrc.start(0);
+
+    // 4. Build reverb after a short delay so it never competes with first note
+    setTimeout(buildReverb, 400);
+
+    // 5. Dismiss overlay
+    overlay.style.opacity = '0';
+    overlay.style.transition = 'opacity 0.35s';
+    setTimeout(function() { overlay.style.display = 'none'; }, 380);
+  });
 }
-overlay.addEventListener('touchstart', unlockAndDismiss, { passive: false });
-overlay.addEventListener('mousedown', unlockAndDismiss);
+
+overlay.addEventListener('touchstart', unlockAndStart, { passive: false });
+overlay.addEventListener('mousedown',  unlockAndStart);
 </script>
 </body>
 </html>
